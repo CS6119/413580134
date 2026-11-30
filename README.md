@@ -91,7 +91,7 @@ npm test
 
 ## 架構重構工作坊
 
-重構評估、決策、兩組同儕觀摩、老師核准閘門，以及重整前後驗證紀錄，請依 [`docs/refactoring-workshop.md`](docs/refactoring-workshop.md) 執行。老師核准前不得修改核准範圍內的產品程式碼。
+小組架構評估與階段報告見 [`docs/architecture-refactoring-report.md`](docs/architecture-refactoring-report.md)；觀摩、老師核准及重整前後驗證的操作流程見 [`docs/refactoring-workshop.md`](docs/refactoring-workshop.md)。老師核准前不得修改核准範圍內的產品程式碼。
 
 ## 對照老師教材
 
