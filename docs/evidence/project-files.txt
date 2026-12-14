@@ -1,0 +1,122 @@
+.agents
+  skills
+    firebase-auth-basics
+      references
+        client_sdk_android.md
+        client_sdk_web.md
+        flutter_setup.md
+        ios_setup.md
+        security_rules.md
+      SKILL.md
+    firebase-basics
+      references
+        android_setup.md
+        firebase-cli-guide.md
+        firebase-service-init.md
+        flutter_setup.md
+        ios_setup.md
+        local-env-setup.md
+        refresh
+          android_studio.md
+          antigravity.md
+          claude.md
+          gemini-cli.md
+          other-agents.md
+        setup
+          android_studio.md
+          antigravity.md
+          claude_code.md
+          cursor.md
+          gemini_cli.md
+          github_copilot.md
+          other_agents.md
+        web_setup.md
+      SKILL.md
+    firebase-firestore
+      references
+        enterprise
+          android_sdk_usage.md
+          data_model.md
+          flutter_setup.md
+          indexes.md
+          ios_setup.md
+          provisioning.md
+          python_sdk_usage.md
+          web_sdk_usage.md
+        standard
+          android_sdk_usage.md
+          flutter_setup.md
+          indexes.md
+          ios_setup.md
+          provisioning.md
+          web_sdk_usage.md
+      SKILL.md
+    firebase-security-rules-auditor
+      SKILL.md
+    firestore-rules-creation
+      SKILL.md
+    firestore-tenant-guard
+      scripts
+        audit-rules.mjs
+      SKILL.md
+    task-contract-guard
+      scripts
+        verify-contract.mjs
+      SKILL.md
+.firebaserc
+.github
+  workflows
+    ci.yml
+.gitignore
+檢核表v3-填寫草稿.txt
+checklist_v3_extract.txt
+docs
+  檢核表v3-完成對照.md
+  檢核表v3-待補清單與操作指南.md
+  acceptance-criteria.md
+  architecture-refactoring-report.md
+  evidence
+    ci-local.txt
+    e2e-run.txt
+    key-file-hashes.txt
+    npm-build.txt
+    npm-test.txt
+    project-files.txt
+    skills-selftest.txt
+    skills-verify.txt
+  refactoring-workshop.md
+e2e
+  auth.spec.ts
+  helpers.ts
+  isolation.spec.ts
+  tasks.spec.ts
+  validation.spec.ts
+firebase.json
+firestore-debug.log
+firestore.indexes.json
+firestore.rules
+index.html
+package-lock.json
+package.json
+playwright.config.ts
+README.md
+scripts
+  configure-auth.mjs
+src
+  firebase-config.json
+  firebase.ts
+  html.ts
+  main.ts
+  style.css
+  task-contract.d.mts
+  task-contract.mjs
+  task-data.ts
+  user-profile.ts
+  vite-env.d.ts
+tests
+  auth.test.mjs
+  firestore.test.mjs
+  task-contract.test.mjs
+THIRD_PARTY_LICENSES
+  firebase-agent-skills.LICENSE
+tsconfig.json

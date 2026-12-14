@@ -1,0 +1,236 @@
+== npm ci ==
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'superstatic@10.0.0',
+npm warn EBADENGINE   required: { node: '20 || 22 || 24' },
+npm warn EBADENGINE   current: { node: 'v26.14.0', npm: '11.21.3' }
+npm warn EBADENGINE }
+npm warn deprecated json-ptr@3.1.1: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+
+added 681 packages, and audited 682 packages in 42s
+
+106 packages are looking for funding
+  run `npm fund` for details
+
+23 vulnerabilities (15 moderate, 6 high, 2 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues, run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+npm warn install-scripts 3 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   @firebase/util@1.15.3 (postinstall: node ./postinstall.js)
+npm warn install-scripts   protobufjs@7.6.6 (postinstall: node scripts/postinstall)
+npm warn install-scripts   re2@1.27.0 (install: install-from-cache --artifact build/Release/re2.node --host-var RE2_DOWNLOAD_MIRROR --skip-path-var RE2_DOWNLOAD_SKIP_PATH --skip-ver-var RE2_DOWNLOAD_SKIP_VER --force-build-var RE2_DOWNLOAD_FORCE_BUILD || node-gyp -j max rebuild)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+NPM_CI_EXIT=0
+== npm run verify:skills ==
+
+> group-workspace@1.0.0 verify:skills
+> npm run verify:contract && npm run verify:rules
+
+
+> group-workspace@1.0.0 verify:contract
+> node .agents/skills/task-contract-guard/scripts/verify-contract.mjs
+
+Skill: task-contract-guard｜任務契約一致性檢查（唯讀）
+PASS C01 前端狀態與欄位限制共用 task-contract 模組 — main.ts=OK；task-data.ts=OK
+PASS C02 Firestore Rules 狀態列舉與 TASK_STATUSES 一致 — rules=[todo, doing, done]；contract=[todo, doing, done]
+PASS C03 Firestore Rules 欄位長度上限與 TASK_FIELD_LIMITS 一致 — title=160/160；notes=2000/2000
+PASS C04 表單 maxlength 使用共用欄位限制而非硬編碼 — title/notes 均使用 TASK_FIELD_LIMITS
+PASS C05 任務查詢上限與畫面文案一致 — query=100；文案=100
+PASS C06 isValidTask 以 hasAll/hasOnly 鎖定完整 schema — hasAll=[ownerUid, title, notes, status, createdAt, updatedAt]；hasOnly=[ownerUid, title, notes, status, createdAt, updatedAt]
+PASS C07 isValidUser 以 hasAll/hasOnly 鎖定完整 schema — hasAll=[uid, displayName, createdAt, updatedAt]；hasOnly=[uid, displayName, createdAt, updatedAt]
+PASS C08 update 規則鎖定 uid/ownerUid 與 createdAt 不可變 — task=OK；user=OK
+PASS C09 Rules 測試涵蓋標題/說明上限與非法狀態邊界 — 已測 161/2001 字元、空標題、非法狀態
+
+結果：9/9 項通過。
+
+> group-workspace@1.0.0 verify:rules
+> node .agents/skills/firestore-tenant-guard/scripts/audit-rules.mjs
+
+Skill: firestore-tenant-guard｜Firestore Rules 多租戶靜態稽核
+PASS T01 [critical] 預設拒絕所有未指明路徑 — 需要 match /{document=**} 的 allow read, write: if false
+PASS T02 [critical] 沒有公開或僅登入即可讀寫的規則 — 未偵測到公開或泛登入授權
+PASS T03 [critical] 所有讀取規則都以 isOwner(uid) 隔離租戶 — read 規則 2 條：allow read: if isOwner(uid); / allow read: if isOwner(uid);
+PASS T04 [critical] create 與 update 都呼叫 schema 驗證函式 — isValidUser=2 次；isValidTask=2 次（各需 ≥2）
+PASS T05 [major] isValidTask 以 hasAll/hasOnly 鎖定完整 schema — hasAll=[ownerUid, title, notes, status, createdAt, updatedAt]；hasOnly=[ownerUid, title, notes, status, createdAt, updatedAt]
+PASS T06 [major] isValidUser 以 hasAll/hasOnly 鎖定完整 schema — hasAll=[uid, displayName, createdAt, updatedAt]；hasOnly=[uid, displayName, createdAt, updatedAt]
+PASS T07 [major] 所有字串欄位都有合理長度上限 — uid<=128；displayName<=80；ownerUid<=128；title<=160；notes<=2000
+PASS T08 [major] status 僅允許 todo/doing/done — 狀態列舉正確
+PASS T09 [critical] update 不可變更 uid 或 ownerUid — user uid=OK；task ownerUid=OK
+PASS T10 [major] update 不可變更 createdAt — 偵測到 2 條（user/task 各需 1 條）
+PASS T11 [major] 時間戳使用 request.time 防止偽造 — updatedAt==request.time 2 次；createdAt==request.time 2 次
+PASS T12 [major] 個人資料不可由用戶端刪除 — users/{uid} delete 已拒絕
+PASS T13 [major] 建立/更新任務前確認父層個人資料存在 — parent exists 檢查 2 次（create/update 各需 1 次）
+PASS T14 [critical] 任務子集合沒有泛讀寫規則 — 未偵測到泛讀寫規則
+
+Score: 5/5 — 所有租戶隔離、schema 驗證、不可變欄位與長度限制檢查均通過。
+VERIFY_SKILLS_EXIT=0
+== npm test ==
+
+> group-workspace@1.0.0 test
+> firebase emulators:exec --only firestore,auth --project demo-group-workspace "node --test --test-concurrency=1 tests/*.test.mjs"
+
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-group-workspace", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m+  firestore:[22m[39m Firestore Emulator was started in standard edition.
+[32m[1m+  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode --test --test-concurrency=1 tests/*.test.mjs[22m
+✔ email account linked to Google keeps its uid across both sign-in methods (54.0839ms)
+✔ Google account linked to a password keeps its uid (11.0308ms)
+✔ owner can create, list in app query order, update and delete a task (1770.274ms)
+[2026-12-14T03:19:10.810Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea20 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L42, false for 'create' @ L52, false for 'update' @ L45, false for 'update' @ L52
+✔ unauthenticated clients cannot read profiles or list tasks (149.88ms)
+[2026-12-14T03:19:10.924Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea22 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L42, false for 'create' @ L52, false for 'update' @ L45, false for 'update' @ L52
+[2026-12-14T03:19:10.940Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea24 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L45, false for 'update' @ L52
+[2026-12-14T03:19:10.954Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea25 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L49, false for 'delete' @ L52
+✔ a second account cannot read, list, create, update or delete another user data (143.6207ms)
+[2026-12-14T03:19:11.026Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea26 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L42:26 for 'create' @ L42, false for 'create' @ L52, evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'create' @ L42, false for 'create' @ L52
+[2026-12-14T03:19:11.060Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea28 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'update' @ L45, false for 'update' @ L52
+✔ task ownership cannot be forged at create or update (106.5978ms)
+[2026-12-14T03:19:11.132Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea29 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'update' @ L45, false for 'update' @ L52
+[2026-12-14T03:19:11.145Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea2b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'update' @ L45, false for 'update' @ L52
+[2026-12-14T03:19:11.160Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea2c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'update' @ L45, false for 'update' @ L52
+[2026-12-14T03:19:11.182Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea2d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'update' @ L45, false for 'update' @ L52
+[2026-12-14T03:19:11.209Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea2e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'update' @ L45, false for 'update' @ L52
+✔ updates cannot bypass size limits or change field types (147.9369ms)
+[2026-12-14T03:19:11.265Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea2f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L42:26 for 'create' @ L42, false for 'create' @ L52, evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'create' @ L42, false for 'create' @ L52
+[2026-12-14T03:19:11.275Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea31 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L42:26 for 'create' @ L42, false for 'create' @ L52, evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'create' @ L42, false for 'create' @ L52
+[2026-12-14T03:19:11.287Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea32 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L42:26 for 'create' @ L42, false for 'create' @ L52, evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'create' @ L42, false for 'create' @ L52
+[2026-12-14T03:19:11.303Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea33 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L42:26 for 'create' @ L42, false for 'create' @ L52, evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'create' @ L42, false for 'create' @ L52
+[2026-12-14T03:19:11.314Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea34 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L42:26 for 'create' @ L42, false for 'create' @ L52, evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'create' @ L42, false for 'create' @ L52
+[2026-12-14T03:19:11.334Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea35 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L42:26 for 'create' @ L42, false for 'create' @ L52, evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'create' @ L42, false for 'create' @ L52
+✔ create requires valid strings and complete schema (124.8483ms)
+[2026-12-14T03:19:11.408Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea36 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'update' @ L45, false for 'update' @ L52
+✔ required fields cannot be deleted on update (74.2836ms)
+[2026-12-14T03:19:11.483Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea38 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L42:26 for 'create' @ L42, false for 'create' @ L52, evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'create' @ L42, false for 'create' @ L52
+[2026-12-14T03:19:11.513Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea3a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'update' @ L45, false for 'update' @ L52
+[2026-12-14T03:19:11.535Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea3b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'update' @ L45, false for 'update' @ L52
+✔ timestamps cannot be forged and createdAt is immutable (127.2014ms)
+[2026-12-14T03:19:11.591Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea3c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L35:24 for 'update' @ L35, false for 'update' @ L52, false for 'update' @ L35, false for 'update' @ L52
+[2026-12-14T03:19:11.610Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea3e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L35:24 for 'update' @ L35, false for 'update' @ L52, false for 'update' @ L35, false for 'update' @ L52
+[2026-12-14T03:19:11.626Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea3f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L35:24 for 'update' @ L35, false for 'update' @ L52, false for 'update' @ L35, false for 'update' @ L52
+[2026-12-14T03:19:11.642Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea40 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L35:24 for 'update' @ L35, false for 'update' @ L52, false for 'update' @ L35, false for 'update' @ L52
+[2026-12-14T03:19:11.657Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea41 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L35:24 for 'update' @ L35, false for 'update' @ L52, false for 'update' @ L35, false for 'update' @ L52
+[2026-12-14T03:19:11.673Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea42 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L35:24 for 'update' @ L35, false for 'update' @ L52, false for 'update' @ L35, false for 'update' @ L52
+[2026-12-14T03:19:11.678Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea43 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'delete' @ L39, false for 'delete' @ L52
+✔ profile owner can edit name but cannot add roles, change uid or modify creation timestamp (143.1524ms)
+[2026-12-14T03:19:11.753Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea46 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L42:26 for 'create' @ L42, false for 'create' @ L52, evaluation error at L45:26 for 'update' @ L45, false for 'update' @ L52, false for 'create' @ L42, false for 'create' @ L52
+✔ a missing parent profile cannot be bypassed through a subcollection (74.8456ms)
+[2026-12-14T03:19:11.805Z]  @firebase/firestore: Firestore (13.1.0): GrpcConnection RPC 'Write' stream 0x75a5ea47 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L52, false for 'update' @ L52
+✔ unspecified paths are denied by default (69.7593ms)
+✔ frontend task status and text limits match the Firestore rules (2.6024ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3409.2616
+[32m[1m+ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[33m[1m! [22m[39m Firestore Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+NPM_TEST_EXIT=0
+== npm run build ==
+
+> group-workspace@1.0.0 build
+> tsc --noEmit && vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 29 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.59 kB │ gzip:   0.43 kB
+dist/assets/index-Ar6RIi97.css   16.12 kB │ gzip:   4.48 kB
+dist/assets/index-BeuyCNdx.js   594.40 kB │ gzip: 180.13 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 200ms[39m
+NPM_BUILD_EXIT=0
+== npm run test:e2e ==
+
+> group-workspace@1.0.0 test:e2e
+> firebase emulators:exec --only auth,firestore --project uxd2026-413580134 "playwright test"
+
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m+  firestore:[22m[39m Firestore Emulator was started in standard edition.
+[32m[1m+  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mplaywright test[22m
+
+Running 8 tests using 1 worker
+
+[WebServer] 上午11:19:24 [vite] (client) [console.warn] [2026-12-14T03:19:24.060Z]  @firebase/firestore: Firestore (13.1.0): RestConnection RPC 'Commit' 0x74035c2a failed with error:  {"code":"already-exists","name":"FirebaseError"} url:  http://127.0.0.1:8080/v1/projects/uxd2026-413580134/databases/(default)/documents:commit?key=AIzaSyD10Wf4OQQ6GHIILMuHhusgePWPTc04KPk request: {"writes":[{"update":{"name":"projects/uxd2026-413580134/databases/(default)/documents/users/ebXZXeJw0facYhWO3JDfWthsQBMh","fields":{"uid":{"stringValue":"ebXZXeJw0facYhWO3JDfWthsQBMh"},"displayName":{"stringValue":"王小明"}}},"updateTransforms":[{"fieldPath":"createdAt","setToServerValue":"REQUEST_TIME"},{"fieldPath":"updatedAt","setToServerValue":"REQUEST_TIME"}],"currentDocument":{"exists":false}}]}
+  ok 1 [chromium] › e2e\auth.spec.ts:4:1 › 註冊後進入工作台，登出後回到登入頁 (2.5s)
+[WebServer] 上午11:19:24 [vite] (client) [console.warn] [2026-12-14T03:19:24.849Z]  @firebase/firestore: Firestore (13.1.0): RestConnection RPC 'Commit' 0x5726e1a0 failed with error:  {"code":"already-exists","name":"FirebaseError"} url:  http://127.0.0.1:8080/v1/projects/uxd2026-413580134/databases/(default)/documents:commit?key=AIzaSyD10Wf4OQQ6GHIILMuHhusgePWPTc04KPk request: {"writes":[{"update":{"name":"projects/uxd2026-413580134/databases/(default)/documents/users/PdL414zfSTO98RHRbq019B3tWWnV","fields":{"uid":{"stringValue":"PdL414zfSTO98RHRbq019B3tWWnV"},"displayName":{"stringValue":"e2e-1797218364261-s9ixbj"}}},"updateTransforms":[{"fieldPath":"createdAt","setToServerValue":"REQUEST_TIME"},{"fieldPath":"updatedAt","setToServerValue":"REQUEST_TIME"}],"currentDocument":{"exists":false}}]}
+  ok 2 [chromium] › e2e\auth.spec.ts:13:1 › 已註冊的帳號可以用電子郵件與密碼登入 (1.8s)
+[WebServer] 上午11:19:26 [vite] (client) [console.warn] [2026-12-14T03:19:26.692Z]  @firebase/firestore: Firestore (13.1.0): RestConnection RPC 'Commit' 0x8fba99b1 failed with error:  {"code":"already-exists","name":"FirebaseError"} url:  http://127.0.0.1:8080/v1/projects/uxd2026-413580134/databases/(default)/documents:commit?key=AIzaSyD10Wf4OQQ6GHIILMuHhusgePWPTc04KPk request: {"writes":[{"update":{"name":"projects/uxd2026-413580134/databases/(default)/documents/users/mrmNkzN3VzBbRS8PfFpoHmjl4MtP","fields":{"uid":{"stringValue":"mrmNkzN3VzBbRS8PfFpoHmjl4MtP"},"displayName":{"stringValue":"帳號 A"}}},"updateTransforms":[{"fieldPath":"createdAt","setToServerValue":"REQUEST_TIME"},{"fieldPath":"updatedAt","setToServerValue":"REQUEST_TIME"}],"currentDocument":{"exists":false}}]}
+[WebServer] 上午11:19:27 [vite] (client) [console.warn] [2026-12-14T03:19:27.341Z]  @firebase/firestore: Firestore (13.1.0): RestConnection RPC 'Commit' 0x42a7adc8 failed with error:  {"code":"already-exists","name":"FirebaseError"} url:  http://127.0.0.1:8080/v1/projects/uxd2026-413580134/databases/(default)/documents:commit?key=AIzaSyD10Wf4OQQ6GHIILMuHhusgePWPTc04KPk request: {"writes":[{"update":{"name":"projects/uxd2026-413580134/databases/(default)/documents/users/0mrUdkPPFd2dUtd2D6LVoBTFoBsi","fields":{"uid":{"stringValue":"0mrUdkPPFd2dUtd2D6LVoBTFoBsi"},"displayName":{"stringValue":"帳號 B"}}},"updateTransforms":[{"fieldPath":"createdAt","setToServerValue":"REQUEST_TIME"},{"fieldPath":"updatedAt","setToServerValue":"REQUEST_TIME"}],"currentDocument":{"exists":false}}]}
+  ok 3 [chromium] › e2e\isolation.spec.ts:4:1 › 帳號 B 看不到帳號 A 的任務 (1.4s)
+[WebServer] 上午11:19:28 [vite] (client) [console.warn] [2026-12-14T03:19:28.107Z]  @firebase/firestore: Firestore (13.1.0): RestConnection RPC 'Commit' 0x554c9500 failed with error:  {"code":"already-exists","name":"FirebaseError"} url:  http://127.0.0.1:8080/v1/projects/uxd2026-413580134/databases/(default)/documents:commit?key=AIzaSyD10Wf4OQQ6GHIILMuHhusgePWPTc04KPk request: {"writes":[{"update":{"name":"projects/uxd2026-413580134/databases/(default)/documents/users/rxVIOVNtK9R1opaenJazy1ZQfsBD","fields":{"uid":{"stringValue":"rxVIOVNtK9R1opaenJazy1ZQfsBD"},"displayName":{"stringValue":"任務測試員"}}},"updateTransforms":[{"fieldPath":"createdAt","setToServerValue":"REQUEST_TIME"},{"fieldPath":"updatedAt","setToServerValue":"REQUEST_TIME"}],"currentDocument":{"exists":false}}]}
+  ok 4 [chromium] › e2e\tasks.spec.ts:4:1 › 新增任務後出現在清單，可用關鍵字搜尋與狀態篩選 (1.1s)
+[WebServer] 上午11:19:29 [vite] (client) [console.warn] [2026-12-14T03:19:29.083Z]  @firebase/firestore: Firestore (13.1.0): RestConnection RPC 'Commit' 0x38c8fc9e failed with error:  {"code":"already-exists","name":"FirebaseError"} url:  http://127.0.0.1:8080/v1/projects/uxd2026-413580134/databases/(default)/documents:commit?key=AIzaSyD10Wf4OQQ6GHIILMuHhusgePWPTc04KPk request: {"writes":[{"update":{"name":"projects/uxd2026-413580134/databases/(default)/documents/users/oFIVswgKKhgYpwAtYsy3dTKimc7W","fields":{"uid":{"stringValue":"oFIVswgKKhgYpwAtYsy3dTKimc7W"},"displayName":{"stringValue":"狀態測試員"}}},"updateTransforms":[{"fieldPath":"createdAt","setToServerValue":"REQUEST_TIME"},{"fieldPath":"updatedAt","setToServerValue":"REQUEST_TIME"}],"currentDocument":{"exists":false}}]}
+  ok 5 [chromium] › e2e\tasks.spec.ts:22:1 › 編輯標題、切換狀態與刪除任務 (1.1s)
+[WebServer] 上午11:19:30 [vite] (client) [console.warn] [2026-12-14T03:19:30.428Z]  @firebase/firestore: Firestore (13.1.0): RestConnection RPC 'Commit' 0x29664f43 failed with error:  {"code":"already-exists","name":"FirebaseError"} url:  http://127.0.0.1:8080/v1/projects/uxd2026-413580134/databases/(default)/documents:commit?key=AIzaSyD10Wf4OQQ6GHIILMuHhusgePWPTc04KPk request: {"writes":[{"update":{"name":"projects/uxd2026-413580134/databases/(default)/documents/users/EYfWGt3pO1iyEakupJTeI3QciUcb","fields":{"uid":{"stringValue":"EYfWGt3pO1iyEakupJTeI3QciUcb"},"displayName":{"stringValue":"e2e-1797218369707-nh73gc"}}},"updateTransforms":[{"fieldPath":"createdAt","setToServerValue":"REQUEST_TIME"},{"fieldPath":"updatedAt","setToServerValue":"REQUEST_TIME"}],"currentDocument":{"exists":false}}]}
+  ok 6 [chromium] › e2e\validation.spec.ts:4:1 › 空白標題被前端擋下並顯示錯誤 (1.7s)
+[WebServer] 上午11:19:31 [vite] (client) [console.warn] [2026-12-14T03:19:31.965Z]  @firebase/firestore: Firestore (13.1.0): RestConnection RPC 'Commit' 0x6727402c failed with error:  {"code":"already-exists","name":"FirebaseError"} url:  http://127.0.0.1:8080/v1/projects/uxd2026-413580134/databases/(default)/documents:commit?key=AIzaSyD10Wf4OQQ6GHIILMuHhusgePWPTc04KPk request: {"writes":[{"update":{"name":"projects/uxd2026-413580134/databases/(default)/documents/users/SFCRRPhRzTTTM3UQFFsPG7Hdj0Uc","fields":{"uid":{"stringValue":"SFCRRPhRzTTTM3UQFFsPG7Hdj0Uc"},"displayName":{"stringValue":"邊界測試員"}}},"updateTransforms":[{"fieldPath":"createdAt","setToServerValue":"REQUEST_TIME"},{"fieldPath":"updatedAt","setToServerValue":"REQUEST_TIME"}],"currentDocument":{"exists":false}}]}
+  ok 7 [chromium] › e2e\validation.spec.ts:16:1 › 標題 160 字元可建立，表單上限與規則一致 (890ms)
+  ok 8 [chromium] › e2e\validation.spec.ts:37:1 › 註冊密碼少於 8 字元會被表單驗證擋下 (536ms)
+
+  8 passed (12.9s)
+[32m[1m+ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[33m[1m! [22m[39m Firestore Emulator has exited upon receiving signal: SIGINT
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+E2E_EXIT=0
