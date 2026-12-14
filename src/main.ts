@@ -1,5 +1,5 @@
 import "./style.css";
-import { auth, db } from "./firebase";
+import { auth } from "./firebase";
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
@@ -14,41 +14,34 @@ import {
   sendPasswordResetEmail,
   type User,
 } from "firebase/auth";
+import type { Unsubscribe } from "firebase/firestore";
 import {
-  collection,
-  doc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  runTransaction,
-  serverTimestamp,
-  onSnapshot,
-  query,
-  orderBy,
-  limit,
-  type Timestamp,
-  type Unsubscribe,
-} from "firebase/firestore";
+  removeTask,
+  saveTask,
+  setTaskStatus,
+  subscribeToTasks,
+  type Task,
+  type TaskStatus,
+} from "./task-data";
+import {
+  TASK_FIELD_LIMITS,
+  TASK_STATUS,
+  TASK_STATUSES,
+} from "./task-contract.mjs";
+import { escapeHtml as esc } from "./html";
+import { ensureProfile } from "./user-profile";
 
-type Status = "todo" | "doing" | "done";
-type Task = {
-  id: string;
-  title: string;
-  notes: string;
-  status: Status;
-  createdAt: Timestamp | null;
-};
-const labels: Record<Status, string> = {
-  todo: "待開始",
-  doing: "進行中",
-  done: "已完成",
+const labels: Record<TaskStatus, string> = {
+  [TASK_STATUS.TODO]: "待開始",
+  [TASK_STATUS.DOING]: "進行中",
+  [TASK_STATUS.DONE]: "已完成",
 };
 const root = document.querySelector<HTMLDivElement>("#app")!;
 let currentUser: User | null = null;
 let stopTasks: Unsubscribe | undefined;
 let tasks: Task[] = [];
 let mode: "login" | "register" = "login";
-let filter: "all" | Status = "all";
+let filter: "all" | TaskStatus = "all";
 let search = "";
 let view: "tasks" | "account" = "tasks";
 let ready = false;
@@ -58,19 +51,6 @@ let authRevision = 0;
 const google = new GoogleAuthProvider();
 google.setCustomParameters({ prompt: "select_account" });
 
-// Never interpolate user-provided text into HTML without escaping it.
-const esc = (value: unknown) =>
-  String(value ?? "").replace(
-    /[&<>"']/g,
-    (c) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[c]!,
-  );
 const get = <T extends HTMLElement>(selector: string) =>
   root.querySelector<T>(selector)!;
 const brand = `<a class="brand" href="/" aria-label="第 04 組首頁"><span class="brand-mark">04<span>↗</span></span><span>第 04 組<small>COURSE WORKSPACE</small></span></a>`;
@@ -202,27 +182,6 @@ function renderLogin() {
     };
 }
 
-async function ensureProfile(user: User) {
-  const ref = doc(db, "users", user.uid);
-  const displayName = (
-    user.displayName ||
-    user.email?.split("@")[0] ||
-    "使用者"
-  ).slice(0, 80);
-  await runTransaction(db, async (transaction) => {
-    const existing = await transaction.get(ref);
-    if (existing.exists())
-      transaction.update(ref, { displayName, updatedAt: serverTimestamp() });
-    else
-      transaction.set(ref, {
-        uid: user.uid,
-        displayName,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-  });
-}
-
 function renderWorkspace() {
   const user = currentUser!;
   const name = user.displayName || user.email?.split("@")[0] || "使用者";
@@ -246,7 +205,7 @@ function renderTasksPage() {
   get<HTMLElement>("#workspace-main").innerHTML =
     `<section class="page-heading"><div><span class="eyebrow">A LITTLE PROGRESS, EVERY DAY</span><h1>今天，往前一點。</h1><p>把想法整理成任務，把任務慢慢變成完成。</p></div><span class="date-badge">${esc(new Intl.DateTimeFormat("zh-TW", { month: "long", day: "numeric", weekday: "long" }).format(new Date()))}</span></section>
     <section class="stats" aria-label="任務統計"><article><span>全部任務</span><b id="count-all">—</b><small>每個想法的起點</small></article><article><span><i class="dot amber-dot"></i>進行中</span><b id="count-doing">—</b><small>專注在眼前這一步</small></article><article><span><i class="dot"></i>已完成</span><b id="count-done">—</b><small>值得記下的小小成就</small></article></section>
-    <section class="task-section"><div class="section-heading"><h2>我的任務<span> / MY TASKS</span></h2><button class="primary" id="new-task" ${ready ? "" : "disabled"}>＋ 新增任務</button></div><div class="task-toolbar"><div class="filters" role="group" aria-label="任務狀態篩選">${(["all", "todo", "doing", "done"] as const).map((s) => `<button data-filter="${s}" class="${filter === s ? "selected" : ""}" aria-pressed="${filter === s}">${s === "all" ? "全部" : labels[s]}</button>`).join("")}</div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜尋任務" aria-label="搜尋任務" value="${esc(search)}"></label></div><div id="task-list" aria-live="polite"></div><p class="list-note">顯示最近 100 筆任務 · 僅供自己的帳號存取</p></section>`;
+    <section class="task-section"><div class="section-heading"><h2>我的任務<span> / MY TASKS</span></h2><button class="primary" id="new-task" ${ready ? "" : "disabled"}>＋ 新增任務</button></div><div class="task-toolbar"><div class="filters" role="group" aria-label="任務狀態篩選">${(["all", ...TASK_STATUSES] as const).map((s) => `<button data-filter="${s}" class="${filter === s ? "selected" : ""}" aria-pressed="${filter === s}">${s === "all" ? "全部" : labels[s]}</button>`).join("")}</div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜尋任務" aria-label="搜尋任務" value="${esc(search)}"></label></div><div id="task-list" aria-live="polite"></div><p class="list-note">顯示最近 100 筆任務 · 僅供自己的帳號存取</p></section>`;
   get<HTMLButtonElement>("#new-task").onclick = () => openTaskDialog();
   root.querySelectorAll<HTMLButtonElement>("[data-filter]").forEach(
     (button) =>
@@ -276,10 +235,10 @@ function renderTaskList() {
     : String(tasks.length);
   get<HTMLElement>("#count-doing").textContent = loadingTasks
     ? "—"
-    : String(tasks.filter((t) => t.status === "doing").length);
+    : String(tasks.filter((t) => t.status === TASK_STATUS.DOING).length);
   get<HTMLElement>("#count-done").textContent = loadingTasks
     ? "—"
-    : String(tasks.filter((t) => t.status === "done").length);
+    : String(tasks.filter((t) => t.status === TASK_STATUS.DONE).length);
   const visible = tasks.filter(
     (t) =>
       (filter === "all" || t.status === filter) &&
@@ -294,7 +253,7 @@ function renderTaskList() {
       : visible
           .map(
             (t) =>
-              `<article class="task-row ${t.status === "done" ? "completed" : ""}"><span class="task-symbol">${t.status === "done" ? "✓" : t.status === "doing" ? "↗" : "○"}</span><div class="task-copy"><h3>${esc(t.title)}</h3>${t.notes ? `<p>${esc(t.notes)}</p>` : ""}<small>${t.createdAt ? esc(t.createdAt.toDate().toLocaleDateString("zh-TW")) : "正在儲存…"}</small></div><label class="status-control"><span class="sr-only">${esc(t.title)}的狀態</span><select data-status="${esc(t.id)}">${Object.entries(
+              `<article class="task-row ${t.status === TASK_STATUS.DONE ? "completed" : ""}"><span class="task-symbol">${t.status === TASK_STATUS.DONE ? "✓" : t.status === TASK_STATUS.DOING ? "↗" : "○"}</span><div class="task-copy"><h3>${esc(t.title)}</h3>${t.notes ? `<p>${esc(t.notes)}</p>` : ""}<small>${t.createdAt ? esc(t.createdAt.toDate().toLocaleDateString("zh-TW")) : "正在儲存…"}</small></div><label class="status-control"><span class="sr-only">${esc(t.title)}的狀態</span><select data-status="${esc(t.id)}">${Object.entries(
                 labels,
               )
                 .map(
@@ -311,9 +270,10 @@ function renderTaskList() {
       (select.onchange = async () => {
         select.disabled = true;
         try {
-          await updateDoc(
-            doc(db, "users", currentUser!.uid, "tasks", select.dataset.status!),
-            { status: select.value, updatedAt: serverTimestamp() },
+          await setTaskStatus(
+            currentUser!.uid,
+            select.dataset.status!,
+            select.value as TaskStatus,
           );
         } catch (error) {
           toast(errorText(error), true);
@@ -337,7 +297,7 @@ function renderTaskList() {
         if (!window.confirm(`確定刪除「${task.title}」？此操作無法復原。`))
           return;
         void action(button, async () => {
-          await deleteDoc(doc(db, "users", currentUser!.uid, "tasks", task.id));
+          await removeTask(currentUser!.uid, task.id);
           toast("任務已刪除。");
         });
       }),
@@ -347,12 +307,12 @@ function renderTaskList() {
 function openTaskDialog(task?: Task) {
   const dialog = document.createElement("dialog");
   dialog.className = "task-dialog";
-  dialog.innerHTML = `<form><div class="dialog-heading"><h2>${task ? "編輯任務" : "新增一個小目標"}</h2><button type="button" class="icon-button" id="close-dialog" aria-label="關閉">×</button></div><label>任務名稱<input name="title" required maxlength="160" placeholder="接下來想完成什麼？" value="${esc(task?.title ?? "")}"></label><label>補充說明 <span class="optional">選填</span><textarea name="notes" maxlength="2000" rows="4" placeholder="記下需要留意的細節…">${esc(task?.notes ?? "")}</textarea></label><label>狀態<select name="status">${Object.entries(
+  dialog.innerHTML = `<form><div class="dialog-heading"><h2>${task ? "編輯任務" : "新增一個小目標"}</h2><button type="button" class="icon-button" id="close-dialog" aria-label="關閉">×</button></div><label>任務名稱<input name="title" required maxlength="${TASK_FIELD_LIMITS.title}" placeholder="接下來想完成什麼？" value="${esc(task?.title ?? "")}"></label><label>補充說明 <span class="optional">選填</span><textarea name="notes" maxlength="${TASK_FIELD_LIMITS.notes}" rows="4" placeholder="記下需要留意的細節…">${esc(task?.notes ?? "")}</textarea></label><label>狀態<select name="status">${Object.entries(
     labels,
   )
     .map(
       ([value, label]) =>
-        `<option value="${value}" ${(task?.status ?? "todo") === value ? "selected" : ""}>${label}</option>`,
+        `<option value="${value}" ${(task?.status ?? TASK_STATUS.TODO) === value ? "selected" : ""}>${label}</option>`,
     )
     .join(
       "",
@@ -382,20 +342,9 @@ function openTaskDialog(task?: Task) {
       const fields = {
         title,
         notes: String(data.get("notes")).trim(),
-        status: String(data.get("status")),
-        updatedAt: serverTimestamp(),
+        status: String(data.get("status")) as TaskStatus,
       };
-      if (task)
-        await updateDoc(
-          doc(db, "users", currentUser.uid, "tasks", task.id),
-          fields,
-        );
-      else
-        await addDoc(collection(db, "users", currentUser.uid, "tasks"), {
-          ...fields,
-          ownerUid: currentUser.uid,
-          createdAt: serverTimestamp(),
-        });
+      await saveTask(currentUser.uid, task?.id, fields);
       dialog.close();
       toast(task ? "變更已儲存。" : "任務已新增，往前一步！");
     } catch (err) {
@@ -461,6 +410,7 @@ onAuthStateChanged(auth, async (user) => {
   loadingTasks = true;
   currentUser = user;
   if (!user) {
+    mode = "login";
     view = "tasks";
     filter = "all";
     search = "";
@@ -475,21 +425,15 @@ onAuthStateChanged(auth, async (user) => {
     get<HTMLElement>("#connection").textContent = "已連線";
     const newButton = root.querySelector<HTMLButtonElement>("#new-task");
     if (newButton) newButton.disabled = false;
-    stopTasks = onSnapshot(
-      query(
-        collection(db, "users", user.uid, "tasks"),
-        orderBy("createdAt", "desc"),
-        limit(100),
-      ),
-      { includeMetadataChanges: true },
-      (snapshot) => {
+    stopTasks = subscribeToTasks(
+      user.uid,
+      (updatedTasks, metadata) => {
         if (revision !== authRevision) return;
-        tasks = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as Task);
+        tasks = updatedTasks;
         loadingTasks = false;
-        get<HTMLElement>("#connection").textContent = snapshot.metadata
-          .hasPendingWrites
+        get<HTMLElement>("#connection").textContent = metadata.hasPendingWrites
           ? "正在同步…"
-          : snapshot.metadata.fromCache
+          : metadata.fromCache
             ? "正在連線…"
             : "已同步至雲端";
         renderTaskList();
