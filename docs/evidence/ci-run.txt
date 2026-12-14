@@ -36,8 +36,17 @@
 - 時間：2026-12-14 03:38:24Z 建立，03:39:36Z 完成（約 1 分 12 秒）
 - 截圖：`docs/evidence/ci-run.png`
 
+## 第四次重跑（證據 commit）
+
+- Commit：`46bbad22d5cb1d0ddea40b393f4a9d2efd814eac`
+- Run：https://github.com/CS6119/413580134/actions/runs/49209062683
+- 結果：**success**
+- 時間：2026-12-14 04:51Z 建立，04:52Z 完成（1m 21s）
+- 截圖：`docs/evidence/ci-run.png`（此 run）
+- 內容：`docs/ai-usage.md`、POST-04 七張截圖、POST-05 隔離截圖與文件更新
+
 ## 備註
 
 - 僅有 Actions 版本 deprecation 警告（Node.js 20、setup-java v4），非測試或建置失敗。
 - 此紀錄取代先前「尚無 GitHub Actions run」狀態；文件與檢核表可據此更新 CI 勾選。
-- 三次 run 皆為 success；目前分支 HEAD 為 `4a9abf2`，PR #8 尚待 CS6119 正式審查。
+- 四次 run 皆為 success；目前分支 HEAD 為 `46bbad2`，PR #8 尚待 CS6119 正式審查。
