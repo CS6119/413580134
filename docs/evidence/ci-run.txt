@@ -21,6 +21,13 @@
 - Run Playwright end-to-end tests
 - Build production bundle
 
+## 後續重跑
+
+- Commit：`29d575a00089a84d96f5b4241ab8e655a6196c75`（本檔案更新前的最新 commit）
+- Run：https://github.com/CS6119/413580134/actions/runs/49206490651
+- 結果：**success**
+- 時間：2026-12-14 03:36:25Z 建立，03:37:54Z 完成（約 1 分 29 秒）
+
 ## 備註
 
 - 僅有 Actions 版本 deprecation 警告（Node.js 20、setup-java v4），非測試或建置失敗。
