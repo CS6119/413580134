@@ -28,7 +28,16 @@
 - 結果：**success**
 - 時間：2026-12-14 03:36:25Z 建立，03:37:54Z 完成（約 1 分 29 秒）
 
+## 第三次重跑（最終目前 HEAD）
+
+- Commit：`4a9abf286c897d0f92a0e9a05dc7f94f734922b4`
+- Run：https://github.com/CS6119/413580134/actions/runs/49206720515
+- 結果：**success**
+- 時間：2026-12-14 03:38:24Z 建立，03:39:36Z 完成（約 1 分 12 秒）
+- 截圖：`docs/evidence/ci-run.png`
+
 ## 備註
 
 - 僅有 Actions 版本 deprecation 警告（Node.js 20、setup-java v4），非測試或建置失敗。
 - 此紀錄取代先前「尚無 GitHub Actions run」狀態；文件與檢核表可據此更新 CI 勾選。
+- 三次 run 皆為 success；目前分支 HEAD 為 `4a9abf2`，PR #8 尚待 CS6119 正式審查。

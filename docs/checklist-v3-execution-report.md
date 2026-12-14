@@ -11,7 +11,7 @@
 | --- | --- | --- |
 | 組員姓名與學號 | ☑ 已填 | 詹淙凱 413580134、李偉臣 413401601 |
 | 貢獻度 50%／50% | ☑ | 與架構報告封面核對後填入 |
-| Sprint 輪替、日期、PR 或 commit | □ 待補 | 本資料夾無 `.git`，需依 GitHub 紀錄補 |
+| Sprint 輪替、日期、PR 或 commit | ☑ 已填 | Sprint 1（2026-11-02）詹 Builder／PR #1；Sprint 2（2026-11-30）李 Builder／PR #5、#6；Sprint 3（2026-12-14）詹 Builder／PR #7、李 Builder／PR #8；詹對 PR #8 的 Reviewer 審查待提交 |
 
 ## 2. 開發環境與指令
 
@@ -58,34 +58,34 @@ E2E 以本機 Firebase Emulator 執行，不接觸正式雲端；與單元／規
 | 2. 單元測試覆蓋邊界與例外 | ☑ | 161／2001 字元、空白、型別、缺欄位、偽造時間戳 |
 | 2. E2E／整合驗證端到端資料流 | ☑（Emulator） | Playwright 真實瀏覽器→Firebase SDK→Emulator；正式 Google OAuth 仍列 POST-03 待補 |
 | 2. 無虛無斷言或循環論證 | □ 待簽名 | 初審完成，明細 `docs/evidence/assertion-review.md`；須另一位組員親簽 |
-| 3. GitHub Actions 全綠 | □ 未達成 | workflow 已含 E2E，但無 `.git`、未推送；僅有本機 CI 等效證據 |
-| 4. 合併裁決 | ☑ Request Changes | 見第 7 節 |
+| 3. GitHub Actions 全綠 | ☑ 已達成 | 3 次 run success，最新 `49206720515`（commit `4a9abf2`，1m 12s）；`docs/evidence/ci-run.txt`、`docs/evidence/ci-run.png` |
+| 4. 合併裁決 | ☑ Request Changes | 自動化與 CI 已完成；尚缺正式 review、Google OAuth 與簽名，見第 7 節 |
 
 ## 6. POST 驗收
 
 | 編號 | 狀態 | 現有證據 | 仍缺 |
 | --- | --- | --- | --- |
-| POST-01 `npm test` | ☑（本機） | 14/14、0 skip、exit 0 | 最終 commit hash 與日期 |
-| POST-02 `npm run build` | ☑（本機） | 172 ms、exit 0、594.40 kB 警告 | 最終 commit 對應輸出 |
+| POST-01 `npm test` | ☑（本機＋CI） | 14/14、0 skip、exit 0；CI run `49206720515` 亦通過 | 合併後最終 commit hash |
+| POST-02 `npm run build` | ☑（本機＋CI） | 172 ms、exit 0、594.40 kB 警告；CI build step 通過 | 合併後最終 commit 對應輸出 |
 | POST-03 認證與 UID | 部分 | 2 項連結測試＋2 項 E2E 登入流程 | 真實 Google OAuth popup／redirect 截圖 |
-| POST-04 任務 CRUD | 部分～高 | 契約、11 項規則測試、2 項 E2E 覆蓋 CRUD／狀態／搜尋／篩選／刪除 | 目前版本截圖、雙視窗即時同步截圖 |
-| POST-05 登出與隔離 | 部分～高 | 5 種越權操作被拒＋E2E 第二帳號隔離 | 雙帳號切換截圖、Console `permission-denied` 截圖 |
-| POST-06 重構邊界 | 部分 | `project-files.txt`（122 行）、`key-file-hashes.txt`（16 檔） | 正式 git diff／PR |
+| POST-04 任務 CRUD | 高 | 契約、11 項規則測試、2 項 E2E；另以真實 Chromium 截 7 張（清單／搜尋／篩選／編輯／狀態／同步／刪除） | 尚缺純人工操作截圖；已有自動化瀏覽器截圖 |
+| POST-05 登出與隔離 | 高 | 5 種越權操作被拒＋E2E 第二帳號隔離；`post-05-isolation.png` 顯示 B 計數 0 | Console `permission-denied` 截圖 |
+| POST-06 重構邊界 | 部分 | `project-files.txt`（122 行）、`key-file-hashes.txt`（16 檔）；Git repo 與 PR #8 已建立 | PR #8 尚未合併 |
 
 ## 7. 裁決理由（維持 Request Changes）
 
-已完成：實名、22 項自動化測試、兩個可執行 Skill、E2E、建置、本機 CI 等效。
+已完成：實名、Sprint PR、22 項自動化測試、兩個可執行 Skill、E2E、建置、
+GitHub Actions 三次全綠、POST-04 七張瀏覽器截圖、POST-05 隔離截圖。
 
-未完成（皆屬人工或 GitHub 證據）：
+未完成（皆屬人工或正式審查）：
 
-1. Sprint PR／commit 紀錄（資料夾無 `.git`）。
-2. GitHub Actions 實際 run 全綠（未推送）。
-3. 真實 Google OAuth 截圖。
-4. POST-04／05 課程要求的人工截圖與雙視窗同步。
-5. 虛無斷言複核簽名。
+1. CS6119（詹淙凱）對 PR #8 的正式四關卡 review 與 Approve。
+2. 真實 Google OAuth popup／redirect 截圖（POST-03）。
+3. POST-05 的 Console `permission-denied` 截圖。
+4. 虛無斷言複核簽名（另一位組員親簽）。
 
-在上述 5 項補齊前，不得勾 Approve，也不得把本機 CI 等效輸出說成 GitHub
-Actions 通過。
+在上述 4 項補齊前，不得勾 Approve；GitHub Actions 已可依 run
+`49206720515` 勾選，不再以本機等效冒充。
 
 ## 8. 本次程式改動
 

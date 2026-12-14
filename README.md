@@ -134,10 +134,10 @@ node .agents/skills/firestore-tenant-guard/scripts/audit-rules.mjs --self-test
 ### CI
 
 `.github/workflows/ci.yml` 在 push 與 PR 時依序執行 `npm ci`、
-`npm run verify:skills`、`npm test`、`npm run build`，使用 Node.js 24 與
-Temurin JDK 21。此工作流程已寫入專案，但目前的交付資料夾沒有 `.git`，
-尚未推送，因此還沒有任何實際的 GitHub Actions run；本機執行結果見
-`docs/evidence/`，不能當成 CI 已通過的證據。
+`npm run verify:skills`、`npm test`、`npm run test:e2e`、`npm run build`，
+使用 Node.js 24 與 Temurin JDK 21。分支已推送至 PR #8；最新 run
+`49206720515`（commit `4a9abf2`）success，三次 run 全綠。證據見
+`docs/evidence/ci-run.txt` 與 `docs/evidence/ci-run.png`。
 
 ## 對照老師教材
 
