@@ -1,0 +1,27 @@
+# GitHub Actions CI 實際執行紀錄
+
+- 日期：2026-12-14（Asia/Taipei）
+- Workflow：`.github/workflows/ci.yml`／Skills, emulator tests and production build
+- PR：https://github.com/CS6119/413580134/pull/8
+- Branch：`feat/group04-checklist-v3-final`
+- Commit：`baf479534f23229f0472e860f5fd09ff31900c12`
+- Run：https://github.com/CS6119/413580134/actions/runs/49206104053
+- 結果：**success**
+- 時間：2026-12-14 03:33:06Z 建立，03:35:03Z 完成（約 1 分 52 秒）
+
+## 執行步驟（全部成功）
+
+- Checkout
+- Set up Node.js
+- Set up Java 21 for the Firebase Emulator
+- Install dependencies（npm ci）
+- Verify agent skills
+- Run emulator and Node tests
+- Install Playwright Chromium
+- Run Playwright end-to-end tests
+- Build production bundle
+
+## 備註
+
+- 僅有 Actions 版本 deprecation 警告（Node.js 20、setup-java v4），非測試或建置失敗。
+- 此紀錄取代先前「尚無 GitHub Actions run」狀態；文件與檢核表可據此更新 CI 勾選。
