@@ -1,0 +1,42 @@
+
+> group-workspace@1.0.0 verify:skills
+> npm run verify:contract && npm run verify:rules
+
+
+> group-workspace@1.0.0 verify:contract
+> node .agents/skills/task-contract-guard/scripts/verify-contract.mjs
+
+Skill: task-contract-guard｜任務契約一致性檢查（唯讀）
+PASS C01 前端狀態與欄位限制共用 task-contract 模組 — main.ts=OK；task-data.ts=OK
+PASS C02 Firestore Rules 狀態列舉與 TASK_STATUSES 一致 — rules=[todo, doing, done]；contract=[todo, doing, done]
+PASS C03 Firestore Rules 欄位長度上限與 TASK_FIELD_LIMITS 一致 — title=160/160；notes=2000/2000
+PASS C04 表單 maxlength 使用共用欄位限制而非硬編碼 — title/notes 均使用 TASK_FIELD_LIMITS
+PASS C05 任務查詢上限與畫面文案一致 — query=100；文案=100
+PASS C06 isValidTask 以 hasAll/hasOnly 鎖定完整 schema — hasAll=[ownerUid, title, notes, status, createdAt, updatedAt]；hasOnly=[ownerUid, title, notes, status, createdAt, updatedAt]
+PASS C07 isValidUser 以 hasAll/hasOnly 鎖定完整 schema — hasAll=[uid, displayName, createdAt, updatedAt]；hasOnly=[uid, displayName, createdAt, updatedAt]
+PASS C08 update 規則鎖定 uid/ownerUid 與 createdAt 不可變 — task=OK；user=OK
+PASS C09 Rules 測試涵蓋標題/說明上限與非法狀態邊界 — 已測 161/2001 字元、空標題、非法狀態
+
+結果：9/9 項通過。
+
+> group-workspace@1.0.0 verify:rules
+> node .agents/skills/firestore-tenant-guard/scripts/audit-rules.mjs
+
+Skill: firestore-tenant-guard｜Firestore Rules 多租戶靜態稽核
+PASS T01 [critical] 預設拒絕所有未指明路徑 — 需要 match /{document=**} 的 allow read, write: if false
+PASS T02 [critical] 沒有公開或僅登入即可讀寫的規則 — 未偵測到公開或泛登入授權
+PASS T03 [critical] 所有讀取規則都以 isOwner(uid) 隔離租戶 — read 規則 2 條：allow read: if isOwner(uid); / allow read: if isOwner(uid);
+PASS T04 [critical] create 與 update 都呼叫 schema 驗證函式 — isValidUser=2 次；isValidTask=2 次（各需 ≥2）
+PASS T05 [major] isValidTask 以 hasAll/hasOnly 鎖定完整 schema — hasAll=[ownerUid, title, notes, status, createdAt, updatedAt]；hasOnly=[ownerUid, title, notes, status, createdAt, updatedAt]
+PASS T06 [major] isValidUser 以 hasAll/hasOnly 鎖定完整 schema — hasAll=[uid, displayName, createdAt, updatedAt]；hasOnly=[uid, displayName, createdAt, updatedAt]
+PASS T07 [major] 所有字串欄位都有合理長度上限 — uid<=128；displayName<=80；ownerUid<=128；title<=160；notes<=2000
+PASS T08 [major] status 僅允許 todo/doing/done — 狀態列舉正確
+PASS T09 [critical] update 不可變更 uid 或 ownerUid — user uid=OK；task ownerUid=OK
+PASS T10 [major] update 不可變更 createdAt — 偵測到 2 條（user/task 各需 1 條）
+PASS T11 [major] 時間戳使用 request.time 防止偽造 — updatedAt==request.time 2 次；createdAt==request.time 2 次
+PASS T12 [major] 個人資料不可由用戶端刪除 — users/{uid} delete 已拒絕
+PASS T13 [major] 建立/更新任務前確認父層個人資料存在 — parent exists 檢查 2 次（create/update 各需 1 次）
+PASS T14 [critical] 任務子集合沒有泛讀寫規則 — 未偵測到泛讀寫規則
+
+Score: 5/5 — 所有租戶隔離、schema 驗證、不可變欄位與長度限制檢查均通過。
+EXIT=0

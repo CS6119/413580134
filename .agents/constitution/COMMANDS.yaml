@@ -1,0 +1,46 @@
+# 指令註冊表：所有驗證與建置的唯一入口
+# 對應 CONSTITUTION.md 第 7 條。文件與 CI 只能引用這裡列出的指令。
+version: 1
+
+commands:
+  - id: CMD-01
+    script: verify:skills
+    run: npm run verify:skills
+    purpose: 執行兩支自建 Skill 的契約與 Rules 檢查
+    expect: 契約 9/9、Rules 14/14（Score 5/5）
+    evidence: docs/evidence/skills-verify.txt
+
+  - id: CMD-02
+    script: test
+    run: npm test
+    purpose: 以 Firebase Emulator 執行 Node 單元與 Rules 測試
+    expect: 14 passed、0 failed、0 skipped
+    evidence: docs/evidence/npm-test.txt
+
+  - id: CMD-03
+    script: test:e2e
+    run: npm run test:e2e
+    purpose: 以 Playwright 執行端到端測試
+    expect: 8 passed
+    evidence: docs/evidence/e2e-run.txt
+
+  - id: CMD-04
+    script: build
+    run: npm run build
+    purpose: TypeScript 型別檢查加 production 打包
+    expect: exit 0
+    evidence: docs/evidence/npm-build.txt
+
+  - id: CMD-05
+    script: constitution:check
+    run: node .agents/constitution/check.mjs
+    purpose: 憲法自檢，確認規則與必要檔案完整
+    expect: 全部 PASS
+    evidence: docs/evidence/constitution-check.txt
+
+  - id: CMD-06
+    script: constitution:session
+    run: node .agents/constitution/session.mjs
+    purpose: 開專案時輸出憲法摘要
+    expect: 列出十條規則與優先序
+    evidence: 終端輸出

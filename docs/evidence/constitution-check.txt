@@ -1,0 +1,14 @@
+專案憲法自檢｜CS6119/413580134
+----------------------------------------
+PASS R01 零上傳（人工條款） — 條款已登記，實際是否上傳仍需人工確認
+PASS R02 金鑰紀律 — .gitignore 已忽略 .env 與 node_modules
+PASS R03 證據先於結論 — run 與 assertion-review 證據皆存在
+PASS R04 契約先行 — task-contract-guard 契約存在
+PASS R05 租戶隔離 — rules 使用 request.auth.uid，Skill 存在
+PASS R06 Skill 高於 AI 建議 — 兩支自建 Skill 皆存在
+PASS R07 指令唯一入口 — scripts 含 verify:skills、test、test:e2e、build
+PASS R08 開專案先讀憲法 — session.mjs 與 check.mjs 皆存在
+PASS R09 架構變更留 ADR — 1 份 ADR
+PASS R10 審查與合併（人工條款） — 複核文件有簽名欄位（簽名仍待人工）
+----------------------------------------
+結果：10/10 PASS，0 FAIL

@@ -1,0 +1,160 @@
+{
+  "project": "uxd2026-413580134",
+  "mode": "Firebase Auth／Firestore Emulator，非正式雲端",
+  "capturedAt": "2026-12-14T05:35:34.026Z",
+  "items": [
+    {
+      "id": "S01",
+      "file": "S01-login-page.png",
+      "caption": "登入頁：Google 與電子郵件兩種登入方式",
+      "ac": "AC-01",
+      "post": "",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:18.555Z"
+    },
+    {
+      "id": "S02",
+      "file": "S02-google-account-chooser.png",
+      "caption": "Google 帳號選擇（Auth Emulator 模擬帳號，非真實 OAuth）",
+      "ac": "AC-01",
+      "post": "",
+      "note": "Auth Emulator 模擬畫面",
+      "capturedAt": "2026-12-14T05:35:22.339Z"
+    },
+    {
+      "id": "S02b",
+      "file": "S02b-google-workspace.png",
+      "caption": "以 Google 帳號登入後的工作台（Emulator 模擬帳號）",
+      "ac": "AC-01",
+      "post": "",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:23.311Z"
+    },
+    {
+      "id": "S02c",
+      "file": "S02c-google-linked.png",
+      "caption": "帳號頁顯示 Google 已連結與使用者 ID",
+      "ac": "AC-02",
+      "post": "",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:24.278Z"
+    },
+    {
+      "id": "S03",
+      "file": "S03-workspace-empty.png",
+      "caption": "註冊後進入工作台，尚無任務",
+      "ac": "AC-01",
+      "post": "",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:25.649Z"
+    },
+    {
+      "id": "S04",
+      "file": "S04-task-list.png",
+      "caption": "新增任務後出現在清單，顯示狀態統計",
+      "ac": "AC-01",
+      "post": "POST-04",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:26.427Z"
+    },
+    {
+      "id": "S05",
+      "file": "S05-search.png",
+      "caption": "關鍵字搜尋「簡報」只剩一筆",
+      "ac": "AC-01",
+      "post": "POST-04",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:26.943Z"
+    },
+    {
+      "id": "S06",
+      "file": "S06-filter-doing.png",
+      "caption": "狀態篩選「進行中」",
+      "ac": "AC-01",
+      "post": "POST-04",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:27.492Z"
+    },
+    {
+      "id": "S07",
+      "file": "S07-edit-dialog.png",
+      "caption": "編輯任務對話框",
+      "ac": "AC-01",
+      "post": "POST-04",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:28.161Z"
+    },
+    {
+      "id": "S08",
+      "file": "S08-status-change.png",
+      "caption": "任務狀態切換為已完成，統計同步更新",
+      "ac": "AC-01",
+      "post": "POST-04",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:29.012Z"
+    },
+    {
+      "id": "S09",
+      "file": "S09-delete-toast.png",
+      "caption": "刪除任務後顯示提示",
+      "ac": "AC-01",
+      "post": "POST-04",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:29.460Z"
+    },
+    {
+      "id": "S10",
+      "file": "S10-tenant-isolation.png",
+      "caption": "帳號 B 搜尋帳號 A 的任務，結果為 0 筆",
+      "ac": "AC-03",
+      "post": "POST-05",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:30.710Z"
+    },
+    {
+      "id": "S11",
+      "file": "S11-validation-blank.png",
+      "caption": "空白標題被表單擋下並顯示錯誤",
+      "ac": "AC-04",
+      "post": "",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:31.349Z"
+    },
+    {
+      "id": "S12",
+      "file": "S12-validation-max-length.png",
+      "caption": "160 字元標題可建立，符合契約上限",
+      "ac": "AC-04",
+      "post": "",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:32.010Z"
+    },
+    {
+      "id": "S13",
+      "file": "S13-validation-short-password.png",
+      "caption": "7 字元密碼被 HTML 表單驗證擋下",
+      "ac": "AC-04",
+      "post": "",
+      "note": "checkValidity=false",
+      "capturedAt": "2026-12-14T05:35:32.534Z"
+    },
+    {
+      "id": "S14",
+      "file": "S14-account-page.png",
+      "caption": "帳號頁顯示電子郵件與使用者 ID",
+      "ac": "AC-02",
+      "post": "",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:33.342Z"
+    },
+    {
+      "id": "S15",
+      "file": "S15-logout.png",
+      "caption": "登出後回到登入頁",
+      "ac": "AC-01",
+      "post": "POST-03",
+      "note": "",
+      "capturedAt": "2026-12-14T05:35:33.915Z"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+# GitHub Actions CI 實際執行紀錄
+
+- 日期：2026-12-14（Asia/Taipei）
+- Workflow：`.github/workflows/ci.yml`／Skills, emulator tests and production build
+- PR：https://github.com/CS6119/413580134/pull/8
+- Branch：`feat/group04-checklist-v3-final`
+- Commit：`baf479534f23229f0472e860f5fd09ff31900c12`
+- Run：https://github.com/CS6119/413580134/actions/runs/49206104053
+- 結果：**success**
+- 時間：2026-12-14 03:33:06Z 建立，03:35:03Z 完成（約 1 分 52 秒）
+
+## 執行步驟（全部成功）
+
+- Checkout
+- Set up Node.js
+- Set up Java 21 for the Firebase Emulator
+- Install dependencies（npm ci）
+- Verify agent skills
+- Run emulator and Node tests
+- Install Playwright Chromium
+- Run Playwright end-to-end tests
+- Build production bundle
+
+## 後續重跑
+
+- Commit：`29d575a00089a84d96f5b4241ab8e655a6196c75`（本檔案更新前的最新 commit）
+- Run：https://github.com/CS6119/413580134/actions/runs/49206490651
+- 結果：**success**
+- 時間：2026-12-14 03:36:25Z 建立，03:37:54Z 完成（約 1 分 29 秒）
+
+## 第三次重跑（最終目前 HEAD）
+
+- Commit：`4a9abf286c897d0f92a0e9a05dc7f94f734922b4`
+- Run：https://github.com/CS6119/413580134/actions/runs/49206720515
+- 結果：**success**
+- 時間：2026-12-14 03:38:24Z 建立，03:39:36Z 完成（約 1 分 12 秒）
+- 截圖：`docs/evidence/ci-run.png`
+
+## 第四次重跑（證據 commit）
+
+- Commit：`46bbad22d5cb1d0ddea40b393f4a9d2efd814eac`
+- Run：https://github.com/CS6119/413580134/actions/runs/49209062683
+- 結果：**success**
+- 時間：2026-12-14 04:51Z 建立，04:52Z 完成（1m 21s）
+- 截圖：`docs/evidence/ci-run.png`（此 run）
+- 內容：`docs/ai-usage.md`、POST-04 七張截圖、POST-05 隔離截圖與文件更新
+
+## 備註
+
+- 僅有 Actions 版本 deprecation 警告（Node.js 20、setup-java v4），非測試或建置失敗。
+- 此紀錄取代先前「尚無 GitHub Actions run」狀態；文件與檢核表可據此更新 CI 勾選。
+- 前四次 run 皆為 success；第五次見下節。
+
+
+## 第五次重跑（專案憲法與截圖證據 commit）
+
+- Commit：`a6c7de951c96d1d7b50cc1c39419f8b02566e112`
+- Run：https://github.com/CS6119/413580134/actions/runs/50461822254
+- 結果：**success**
+- 時間：2026-12-19 07:49:40Z 建立，07:51:09Z 完成（1m 29s）
+- 內容：`.agents/constitution/`、`AGENTS.md`、`CLAUDE.md`、`scripts/capture-evidence.mjs`、`docs/evidence/screenshots/`（S01–S15）、`post-05-rest-403.txt`、`constitution-check.txt`、斷言複核紀錄更新
+- 目前分支 HEAD：`a6c7de9`
+
+## 備註（第五次）
+
+- 10 個步驟全部 success；僅有 Actions 版本 deprecation 警告。
+- PR #8：詹淙凱已完成線下檢驗；依組內決定不再送 GitHub 正式 review。

@@ -1,0 +1,21 @@
+POST-05 跨帳號讀取驗證（Firestore Emulator REST）
+執行時間：2026-12-14T05:35:33.988Z
+專案：uxd2026-413580134（Emulator，非正式雲端）
+
+[1] 帳號 A 登入 status=200 uid=cxLa28HngP0AcqKq4MEN1GpZnoii
+[2] 帳號 B 登入 status=200 uid=ak8AUXbnkEoQDFRxnsKFd5E7wXFO
+
+[3] GET users/cxLa28HngP0AcqKq4MEN1GpZnoii/tasks（A 的 token）status=200
+    回傳文件數：1
+    目標文件：projects/uxd2026-413580134/databases/(default)/documents/users/cxLa28HngP0AcqKq4MEN1GpZnoii/tasks/v9iVfGq9F8HdzR57MSZg
+
+    文件路徑：users/cxLa28HngP0AcqKq4MEN1GpZnoii/tasks/v9iVfGq9F8HdzR57MSZg
+
+[4] GET users/cxLa28HngP0AcqKq4MEN1GpZnoii/tasks/v9iVfGq9F8HdzR57MSZg（B 的 token）status=403
+    response: {"error":{"code":403,"message":"\nfalse for 'get' @ L41, false for 'get' @ L52","status":"PERMISSION_DENIED"}}
+
+[5] 同上，不帶 token status=403
+    response: {"error":{"code":403,"message":"\nfalse for 'get' @ L41, false for 'get' @ L52","status":"PERMISSION_DENIED"}}
+
+結論：PASS，跨帳號讀取被 Rules 拒絕（403 PERMISSION_DENIED）
+備註：本輸出為 Emulator REST 驗證，不是 Firebase Console 截圖。

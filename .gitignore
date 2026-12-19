@@ -6,3 +6,7 @@ dist/
 *-debug.*.log
 .firebase/
 .DS_Store
+test-results/
+playwright-report/
+checklist_v3_extract.txt
+檢核表v3-填寫草稿.txt

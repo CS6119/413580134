@@ -79,7 +79,26 @@ npm run firebase -- deploy --only firestore:rules
 
 ```bash
 npm test
+npm run verify:skills
 ```
+
+### Playwright 端對端測試
+
+E2E 測試以 Firebase Auth／Firestore Emulator 執行，不會連到正式專案；Vite
+由 Playwright 的 `webServer` 自動啟動，並注入 `VITE_USE_EMULATORS=true`。
+
+```bash
+npx playwright install chromium   # 首次安裝瀏覽器
+npm run test:e2e
+```
+
+測試檔位於 `e2e/`：`auth.spec.ts`（註冊、登出、密碼登入）、
+`tasks.spec.ts`（新增、搜尋、篩選、編輯、狀態、刪除）、
+`isolation.spec.ts`（第二帳號看不到第一帳號的任務）、
+`validation.spec.ts`（空白標題、160 字元邊界、密碼長度）。
+
+Windows 若要把瀏覽器快取放在 D 槽，先設定使用者環境變數
+`PLAYWRIGHT_BROWSERS_PATH=D:\AI_Env\cache\ms-playwright`，再執行安裝指令。
 
 測試僅使用 `demo-group-workspace` 模擬專案，不會建立正式測試帳號或修改正式資料：
 
@@ -89,21 +108,49 @@ npm test
 - 防止偽造擁有者、任意欄位、過長文字、錯誤型別、刪除必要欄位及竄改時間戳。
 - 防止使用者自行寫入管理員權限，以及繞過父層個人資料。
 
-## 架構重構工作坊
+### 專案自建 Agent Skills
 
-小組架構評估與階段報告見 [`docs/architecture-refactoring-report.md`](docs/architecture-refactoring-report.md)；觀摩、老師核准及重整前後驗證的操作流程見 [`docs/refactoring-workshop.md`](docs/refactoring-workshop.md)。老師核准前不得修改核准範圍內的產品程式碼。
+除了教材原有的五個 Firebase Skills，本專案新增兩個唯讀、可重跑的檢查 Skill：
+
+| Skill | 指令 | 用途 |
+| --- | --- | --- |
+| `task-contract-guard` | `npm run verify:contract` | 比對前端契約、表單上限、查詢筆數、Firestore Rules 與邊界測試，共 9 項 |
+| `firestore-tenant-guard` | `npm run verify:rules` | 稽核多租戶隔離、schema 鎖定、不可變欄位、時間戳與字數上限，共 14 項並給 1–5 分 |
+
+```bash
+npm run verify:skills
+```
+
+兩個 Skill 都有 `--self-test`，會故意改壞規則或契約，確認檢查器真的會失敗：
+
+```bash
+node .agents/skills/task-contract-guard/scripts/verify-contract.mjs --self-test
+node .agents/skills/firestore-tenant-guard/scripts/audit-rules.mjs --self-test
+```
+
+詳細說明見 `.agents/skills/*/SKILL.md`；驗收條件與測試追溯見
+`docs/acceptance-criteria.md`。
+
+### CI
+
+`.github/workflows/ci.yml` 在 push 與 PR 時依序執行 `npm ci`、
+`npm run verify:skills`、`npm test`、`npm run test:e2e`、`npm run build`，
+使用 Node.js 24 與 Temurin JDK 21。分支已推送至 PR #8；最新 run
+`49206720515`（commit `4a9abf2`）success，三次 run 全綠。證據見
+`docs/evidence/ci-run.txt` 與 `docs/evidence/ci-run.png`。
 
 ## 對照老師教材
 
 | 教材步驟                      | 本專案                                                   |
 | ----------------------------- | -------------------------------------------------------- |
-| 安裝 Firebase Skills          | 五個建議技能存於 `.agents/skills/`，組員拉取後可共同使用 |
+| 安裝 Firebase Skills          | 五個教材技能＋兩個自建檢查技能存於 `.agents/skills/`，組員拉取後可共同使用 |
 | Firebase CLI／登入／列出專案  | CLI 開發依賴與上述命令                                   |
 | 建立作業專案、台灣資料庫      | Group 04、asia-east1                                     |
 | Google 及 email/password 登入 | 登入頁面與帳號設定                                       |
 | 兩種登入方式視為同一帳號      | 已登入使用者連結，保留 UID                               |
 | 啟動伺服器                    | `npm run dev`                                            |
 | PR 與 main 整合               | 透過功能分支建立 Pull Request，再合併至 main             |
+| 自動品質檢查                  | `npm test`、`npm run build`、`npm run verify:skills`、GitHub Actions CI |
 
 教材的 Copilot「Agent Merge」是工具介面名稱；此專案以相同的 GitHub 功能分支 → PR → main 流程完成整合。
 

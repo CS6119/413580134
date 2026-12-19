@@ -1,0 +1,92 @@
+# 專案憲法機器可讀規則
+# 每條規則對應 CONSTITUTION.md 的一個條號，由 check.mjs 實際驗證。
+version: 1
+project: CS6119/413580134
+constitution: .agents/constitution/CONSTITUTION.md
+
+priority:
+  - teacher-written-approval
+  - project-constitution
+  - acceptance-criteria
+  - command-files
+  - skills
+  - ai-suggestion
+
+rules:
+  - id: R01
+    article: 1
+    title: 零上傳
+    severity: blocker
+    check: manual
+    evidence: docs/ai-usage.md
+
+  - id: R02
+    article: 2
+    title: 金鑰紀律
+    severity: blocker
+    check: auto
+    target: .gitignore
+    expect: 忽略 .env 與 node_modules
+
+  - id: R03
+    article: 3
+    title: 證據先於結論
+    severity: blocker
+    check: auto
+    target: docs/evidence
+    expect: 至少存在 run-2026-12-14.md 與 assertion-review.md
+
+  - id: R04
+    article: 4
+    title: 契約先行
+    severity: blocker
+    check: auto
+    command: npm run verify:contract
+    expect: 9/9
+
+  - id: R05
+    article: 5
+    title: 租戶隔離
+    severity: blocker
+    check: auto
+    command: npm run verify:rules
+    expect: 14/14，Score 5/5
+
+  - id: R06
+    article: 6
+    title: Skill 高於 AI 建議
+    severity: major
+    check: auto
+    target: .agents/skills
+    expect: task-contract-guard 與 firestore-tenant-guard 皆存在 SKILL.md
+
+  - id: R07
+    article: 7
+    title: 指令唯一入口
+    severity: major
+    check: auto
+    target: package.json
+    expect: scripts 含 verify:skills、test、test:e2e、build
+
+  - id: R08
+    article: 8
+    title: 開專案先讀憲法
+    severity: major
+    check: auto
+    target: .agents/constitution
+    expect: session.mjs 與 check.mjs 可執行
+
+  - id: R09
+    article: 9
+    title: 架構變更留 ADR
+    severity: major
+    check: auto
+    target: .agents/constitution/adr
+    expect: 至少一份 ADR-*.md
+
+  - id: R10
+    article: 10
+    title: 審查與合併
+    severity: blocker
+    check: manual
+    evidence: docs/evidence/assertion-review.md
