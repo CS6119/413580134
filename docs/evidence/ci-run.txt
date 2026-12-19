@@ -49,4 +49,19 @@
 
 - 僅有 Actions 版本 deprecation 警告（Node.js 20、setup-java v4），非測試或建置失敗。
 - 此紀錄取代先前「尚無 GitHub Actions run」狀態；文件與檢核表可據此更新 CI 勾選。
-- 四次 run 皆為 success；目前分支 HEAD 為 `46bbad2`，PR #8 尚待 CS6119 正式審查。
+- 前四次 run 皆為 success；第五次見下節。
+
+
+## 第五次重跑（專案憲法與截圖證據 commit）
+
+- Commit：`a6c7de951c96d1d7b50cc1c39419f8b02566e112`
+- Run：https://github.com/CS6119/413580134/actions/runs/50461822254
+- 結果：**success**
+- 時間：2026-12-19 07:49:40Z 建立，07:51:09Z 完成（1m 29s）
+- 內容：`.agents/constitution/`、`AGENTS.md`、`CLAUDE.md`、`scripts/capture-evidence.mjs`、`docs/evidence/screenshots/`（S01–S15）、`post-05-rest-403.txt`、`constitution-check.txt`、斷言複核紀錄更新
+- 目前分支 HEAD：`a6c7de9`
+
+## 備註（第五次）
+
+- 10 個步驟全部 success；僅有 Actions 版本 deprecation 警告。
+- PR #8：詹淙凱已完成線下檢驗；依組內決定不再送 GitHub 正式 review。
