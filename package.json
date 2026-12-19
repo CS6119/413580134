@@ -12,6 +12,9 @@
     "verify:contract": "node .agents/skills/task-contract-guard/scripts/verify-contract.mjs",
     "verify:rules": "node .agents/skills/firestore-tenant-guard/scripts/audit-rules.mjs",
     "verify:skills": "npm run verify:contract && npm run verify:rules",
+    "constitution:session": "node .agents/constitution/session.mjs",
+    "constitution:check": "node .agents/constitution/check.mjs",
+    "evidence:capture": "firebase emulators:exec --only auth,firestore --project uxd2026-413580134 \"node scripts/capture-evidence.mjs\"",
     "test": "firebase emulators:exec --only firestore,auth --project demo-group-workspace \"node --test --test-concurrency=1 tests/*.test.mjs\"",
     "test:e2e": "firebase emulators:exec --only auth,firestore --project uxd2026-413580134 \"playwright test\""
   },
